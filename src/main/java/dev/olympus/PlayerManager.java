@@ -69,7 +69,7 @@ public class PlayerManager {
     }
 
     private void giveItem(Player p, God g) {
-        p.getInventory().addItem(BlessingItem.create(g))
+        p.getInventory().addItem(BlessingItem.create(g, plugin.lives().get(p), plugin.lives().max()))
             .values().forEach(left -> p.getWorld().dropItemNaturally(p.getLocation(), left));
     }
 }

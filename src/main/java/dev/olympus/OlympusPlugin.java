@@ -9,11 +9,13 @@ public class OlympusPlugin extends JavaPlugin {
     private GodRegistry registry;
     private PlayerManager players;
     private GodMenu menu;
+    private Lives lives;
 
     public static OlympusPlugin get() { return instance; }
     public GodRegistry registry() { return registry; }
     public PlayerManager players() { return players; }
     public GodMenu menu() { return menu; }
+    public Lives lives() { return lives; }
 
     @Override
     public void onEnable() {
@@ -22,9 +24,11 @@ public class OlympusPlugin extends JavaPlugin {
         registry = new GodRegistry();
         players = new PlayerManager(this);
         menu = new GodMenu(this);
+        lives = new Lives(this);
 
         getServer().getPluginManager().registerEvents(new AbilityListener(this), this);
         getServer().getPluginManager().registerEvents(menu, this);
+        getServer().getPluginManager().registerEvents(lives, this);
 
         GodsCommand cmd = new GodsCommand(this);
         getCommand("gods").setExecutor(cmd);
@@ -37,13 +41,14 @@ public class OlympusPlugin extends JavaPlugin {
             boolean second = tick[0] % 5 == 0;
             double max = getConfig().getDouble("ultimate.max", 100);
             for (Player p : Bukkit.getOnlinePlayers()) {
+                if (second) lives.tickVisual(p);
                 players.adoptFromItem(p, p.getInventory().getItemInMainHand());
                 PlayerData d = players.get(p);
                 God g = d.god();
                 if (g == null) continue;
                 if (second) g.onTick(p);
                 if (BlessingItem.isBlessing(p.getInventory().getItemInMainHand())) {
-                    p.sendActionBar(Hud.build(g, d, max));
+                    p.sendActionBar(Hud.build(g, d, max).append(lives.hud(p)));
                 }
             }
         }, 4L, 4L);

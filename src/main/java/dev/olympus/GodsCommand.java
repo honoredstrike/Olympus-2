@@ -57,12 +57,28 @@ public class GodsCommand implements CommandExecutor, TabCompleter {
                 plugin.players().get(target).setCharge(plugin.getConfig().getDouble("ultimate.max", 100));
                 say(sender, "Ultimate charged for " + target.getName() + ".");
             }
+            case "lives" -> {
+                // /gods lives [player]   |   /gods lives set|add <player> <n>
+                if (args.length >= 4 && (args[1].equalsIgnoreCase("set") || args[1].equalsIgnoreCase("add"))) {
+                    if (!sender.hasPermission("olympus.admin")) { say(sender, "No permission."); return true; }
+                    Player t = Bukkit.getPlayer(args[2]);
+                    if (t == null) { say(sender, "No such player."); return true; }
+                    int n;
+                    try { n = Integer.parseInt(args[3]); } catch (NumberFormatException ex) { say(sender, "Give a number."); return true; }
+                    plugin.lives().set(t, args[1].equalsIgnoreCase("set") ? n : plugin.lives().get(t) + n);
+                    say(sender, t.getName() + " now has " + plugin.lives().get(t) + "/" + plugin.lives().max() + " lives.");
+                } else {
+                    Player t = args.length > 1 ? Bukkit.getPlayer(args[1]) : (sender instanceof Player p ? p : null);
+                    if (t == null) { say(sender, "Usage: /gods lives [player]"); return true; }
+                    say(sender, t.getName() + " has " + plugin.lives().get(t) + "/" + plugin.lives().max() + " lives.");
+                }
+            }
             case "reload" -> {
                 if (!sender.hasPermission("olympus.admin")) { say(sender, "No permission."); return true; }
                 plugin.reloadConfig();
                 say(sender, "Olympus config reloaded.");
             }
-            default -> say(sender, "Usage: /gods [list|set|clear|charge|reload]");
+            default -> say(sender, "Usage: /gods [list|set|clear|charge|lives|reload]");
         }
         return true;
     }
@@ -71,7 +87,7 @@ public class GodsCommand implements CommandExecutor, TabCompleter {
     public List<String> onTabComplete(CommandSender sender, Command cmd, String alias, String[] args) {
         List<String> out = new ArrayList<>();
         if (args.length == 1) {
-            for (String s : List.of("list", "set", "clear", "charge", "reload")) if (s.startsWith(args[0].toLowerCase())) out.add(s);
+            for (String s : List.of("list", "set", "clear", "charge", "lives", "reload")) if (s.startsWith(args[0].toLowerCase())) out.add(s);
         } else if (args.length == 2 && args[0].equalsIgnoreCase("set")) {
             plugin.registry().all().forEach(g -> { if (g.id().startsWith(args[1].toLowerCase())) out.add(g.id()); });
         }

@@ -17,7 +17,17 @@ public final class BlessingItem {
 
     private static NamespacedKey key() { return new NamespacedKey(OlympusPlugin.get(), "blessing"); }
 
-    public static ItemStack create(God g) {
+    public static ItemStack create(God g) { return create(g, 0, 5); }
+
+    /** Withering stage 0 (pristine) to 4 (crumbling) from lives left. */
+    public static int stage(int lives, int max) {
+        if (max <= 1) return 0;
+        int lost = Math.min(Math.max(max - lives, 0), max - 1);
+        return (int) Math.ceil(lost * 4.0 / (max - 1));
+    }
+
+    public static ItemStack create(God g, int lives, int max) {
+        int stage = stage(lives, max);
         ItemStack it = new ItemStack(g.icon());
         ItemMeta m = it.getItemMeta();
         m.displayName(Component.text("Blessing of " + g.displayName(), g.color(), TextDecoration.BOLD)
@@ -25,6 +35,11 @@ public final class BlessingItem {
         List<Component> lore = new ArrayList<>();
         lore.add(Component.text(g.tagline(), NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false));
         lore.add(Component.text("Mythic", NamedTextColor.LIGHT_PURPLE).decoration(TextDecoration.ITALIC, false));
+        if (stage > 0) {
+            String[] names = {"", "Fading", "Weathered", "Withered", "Crumbling"};
+            lore.add(Component.text("\u2620 " + names[stage] + " (" + lives + "/" + max + " lives)", NamedTextColor.DARK_RED)
+                .decoration(TextDecoration.ITALIC, false));
+        }
         lore.add(Component.empty());
         String[] d = g.describe();
         lore.add(Component.text("PASSIVES", NamedTextColor.GOLD, TextDecoration.BOLD).decoration(TextDecoration.ITALIC, false));
@@ -36,7 +51,7 @@ public final class BlessingItem {
         }
         m.lore(lore);
         // Resource pack hook: assets/olympus/items/<god>.json
-        m.setItemModel(new NamespacedKey("olympus", g.id()));
+        m.setItemModel(new NamespacedKey("olympus", stage == 0 ? g.id() : g.id() + "_w" + stage));
         m.getPersistentDataContainer().set(key(), PersistentDataType.STRING, g.id());
         it.setItemMeta(m);
         return it;

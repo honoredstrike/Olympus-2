@@ -2,6 +2,15 @@
 pvp: true          # abilities can hit players
 hit-mobs: true     # abilities can hit mobs
 
+lives:
+  enabled: true
+  max: 5                     # lives each player starts with
+  health-lost-per-death: 0.0 # optional: max health lost per death (2.0 = 1 heart). 0 = off
+  min-health: 10.0           # max health never drops below this
+  ash-particles: false       # optional: ash falls off weakened players
+  only-player-kills: false   # true = only deaths caused by another player cost a life
+  out-of-lives-action: spectator  # spectator | ban | reset
+
 ultimate:
   max: 100
   charge-per-damage-dealt: 4.0
