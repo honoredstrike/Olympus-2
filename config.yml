@@ -1,0 +1,119 @@
+# Olympus config. Cooldowns are in seconds.
+pvp: true          # abilities can hit players
+hit-mobs: true     # abilities can hit mobs
+
+lives:
+  enabled: true
+  max: 5                     # lives each player starts with
+  health-lost-per-death: 0.0 # optional: max health lost per death (2.0 = 1 heart). 0 = off
+  min-health: 10.0           # max health never drops below this
+  ash-particles: false       # optional: ash falls off weakened players
+  only-player-kills: false   # true = only deaths caused by another player cost a life
+  out-of-lives-action: spectator  # spectator | ban | reset
+
+ultimate:
+  max: 100
+  charge-per-damage-dealt: 4.0
+  charge-per-damage-taken: 2.0
+
+gods:
+  zeus:
+    active-1-cooldown: 8
+    active-2-cooldown: 14
+    chain-chance: 0.2
+    chain-targets: 2
+    chain-radius: 6
+    chain-damage: 3
+    strike-range: 30
+    strike-damage: 8
+    shockwave-radius: 6
+    shockwave-damage: 4
+    storm-duration-seconds: 8
+    storm-radius: 12
+    storm-damage: 6
+  ares:
+    active-1-cooldown: 9
+    active-2-cooldown: 20
+    stack-window-seconds: 15
+    max-stacks: 5
+    charge-speed: 1.8
+    charge-damage: 4
+    warcry-radius: 10
+    warcry-duration-seconds: 8
+    bloodlust-duration-seconds: 20   # was 10
+    lifesteal: 0.35
+  artemis:
+    active-1-cooldown: 10
+    active-2-cooldown: 18
+    bow-damage-multiplier: 1.25
+    multishot-arrows: 5
+    multishot-spread-degrees: 30
+    multishot-damage: 3
+    trap-range: 12
+    trap-radius: 3
+    trap-root-seconds: 3
+    trap-lifetime-seconds: 20
+    hunt-duration-seconds: 10
+  hades:
+    active-1-cooldown: 16
+    active-2-cooldown: 12
+    kill-heal: 4
+    guard-count: 2
+    guard-lifetime-seconds: 20
+    drag-range: 25
+    drag-damage: 3
+    drag-strength: 1.7
+    underworld-duration-seconds: 8
+    underworld-radius: 8
+    underworld-guards: 3
+  poseidon:
+    active-1-cooldown: 9
+    active-2-cooldown: 16
+    wave-range: 8
+    wave-damage: 3
+    whirlpool-range: 14
+    whirlpool-radius: 5
+    whirlpool-damage: 2
+    whirlpool-duration-seconds: 3
+    tsunami-damage: 6
+    tsunami-length: 22
+  apollo:
+    active-1-cooldown: 8
+    active-2-cooldown: 18
+    aura-radius: 8
+    sunbeam-range: 30
+    sunbeam-damage: 6
+    sunbeam-blind-seconds: 3
+    heal-radius: 8
+    heal-amount: 6
+    flare-radius: 10
+    flare-damage: 10
+    flare-heal: 10
+  hermes:
+    active-1-cooldown: 7
+    active-2-cooldown: 16
+    speed-amplifier: 1
+    dash-power: 1.9
+    dash-lift: 0.25
+    decoy-lifetime-seconds: 5
+    decoy-invisible-seconds: 3
+    slip-duration-seconds: 8
+  athena:
+    active-1-cooldown: 10
+    active-2-cooldown: 14
+    projectile-reduction: 0.4
+    bash-damage: 4
+    bash-speed: 1.5
+    bash-stun-seconds: 1.5
+    reflect-window-seconds: 4
+    aegis-radius: 6
+    aegis-duration-seconds: 5
+  dionysus:
+    active-1-cooldown: 10
+    active-2-cooldown: 15
+    splash-range: 20
+    splash-radius: 4
+    splash-duration-seconds: 6
+    swap-range: 25
+    frenzy-radius: 12
+    frenzy-duration-seconds: 6
