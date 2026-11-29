@@ -73,12 +73,30 @@ public class GodsCommand implements CommandExecutor, TabCompleter {
                     say(sender, t.getName() + " has " + plugin.lives().get(t) + "/" + plugin.lives().max() + " lives.");
                 }
             }
+            case "give" -> {
+                // /gods give <reroll|restore|vase> [player] [amount]
+                if (!sender.hasPermission("olympus.admin")) { say(sender, "No permission."); return true; }
+                if (args.length < 2 || !Consumables.validType(args[1].toLowerCase())) {
+                    say(sender, "Usage: /gods give <reroll|restore|vase> [player] [amount]");
+                    return true;
+                }
+                Player t = args.length > 2 ? Bukkit.getPlayer(args[2]) : (sender instanceof Player p ? p : null);
+                if (t == null) { say(sender, "No such player."); return true; }
+                int n = 1;
+                if (args.length > 3) {
+                    try { n = Math.max(1, Math.min(64, Integer.parseInt(args[3]))); }
+                    catch (NumberFormatException ex) { say(sender, "Amount must be a number."); return true; }
+                }
+                t.getInventory().addItem(plugin.consumables().create(args[1].toLowerCase(), n))
+                    .values().forEach(left -> t.getWorld().dropItemNaturally(t.getLocation(), left));
+                say(sender, "Gave " + n + " " + args[1].toLowerCase() + " to " + t.getName() + ".");
+            }
             case "reload" -> {
                 if (!sender.hasPermission("olympus.admin")) { say(sender, "No permission."); return true; }
                 plugin.reloadConfig();
                 say(sender, "Olympus config reloaded.");
             }
-            default -> say(sender, "Usage: /gods [list|set|clear|charge|lives|reload]");
+            default -> say(sender, "Usage: /gods [list|set|clear|charge|lives|give|reload]");
         }
         return true;
     }
@@ -87,7 +105,9 @@ public class GodsCommand implements CommandExecutor, TabCompleter {
     public List<String> onTabComplete(CommandSender sender, Command cmd, String alias, String[] args) {
         List<String> out = new ArrayList<>();
         if (args.length == 1) {
-            for (String s : List.of("list", "set", "clear", "charge", "lives", "reload")) if (s.startsWith(args[0].toLowerCase())) out.add(s);
+            for (String s : List.of("list", "set", "clear", "charge", "lives", "give", "reload")) if (s.startsWith(args[0].toLowerCase())) out.add(s);
+        } else if (args.length == 2 && args[0].equalsIgnoreCase("give")) {
+            for (String s : List.of("reroll", "restore", "vase")) if (s.startsWith(args[1].toLowerCase())) out.add(s);
         } else if (args.length == 2 && args[0].equalsIgnoreCase("set")) {
             plugin.registry().all().forEach(g -> { if (g.id().startsWith(args[1].toLowerCase())) out.add(g.id()); });
         }
