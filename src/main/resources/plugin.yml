@@ -1,0 +1,15 @@
+name: Olympus
+version: 0.1.0
+main: dev.olympus.OlympusPlugin
+api-version: '1.21'
+description: Greek-god blessings with combat abilities
+commands:
+  gods:
+    description: Choose or manage your blessing
+    usage: /gods [list|set|clear|charge|reload]
+    aliases: [blessing, god]
+permissions:
+  olympus.use:
+    default: true
+  olympus.admin:
+    default: op

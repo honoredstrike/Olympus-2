@@ -1,0 +1,47 @@
+# Olympus config. Cooldowns are in seconds.
+pvp: true          # abilities can hit players
+hit-mobs: true     # abilities can hit mobs
+
+ultimate:
+  max: 100
+  charge-per-damage-dealt: 4.0
+  charge-per-damage-taken: 2.0
+
+gods:
+  zeus:
+    active-1-cooldown: 8
+    active-2-cooldown: 14
+    chain-chance: 0.2
+    chain-targets: 2
+    chain-radius: 6
+    chain-damage: 3
+    strike-range: 30
+    strike-damage: 8
+    shockwave-radius: 6
+    shockwave-damage: 4
+    storm-duration-seconds: 8
+    storm-radius: 12
+    storm-damage: 6
+  ares:
+    active-1-cooldown: 9
+    active-2-cooldown: 20
+    stack-window-seconds: 15
+    max-stacks: 5
+    charge-speed: 1.8
+    charge-damage: 4
+    warcry-radius: 10
+    warcry-duration-seconds: 8
+    bloodlust-duration-seconds: 20   # was 10
+    lifesteal: 0.35
+  artemis:
+    active-1-cooldown: 10
+    active-2-cooldown: 18
+    bow-damage-multiplier: 1.25
+    multishot-arrows: 5
+    multishot-spread-degrees: 30
+    multishot-damage: 3
+    trap-range: 12
+    trap-radius: 3
+    trap-root-seconds: 3
+    trap-lifetime-seconds: 20
+    hunt-duration-seconds: 10
