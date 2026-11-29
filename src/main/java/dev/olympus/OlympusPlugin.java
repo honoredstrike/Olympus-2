@@ -37,6 +37,7 @@ public class OlympusPlugin extends JavaPlugin {
             boolean second = tick[0] % 5 == 0;
             double max = getConfig().getDouble("ultimate.max", 100);
             for (Player p : Bukkit.getOnlinePlayers()) {
+                players.adoptFromItem(p, p.getInventory().getItemInMainHand());
                 PlayerData d = players.get(p);
                 God g = d.god();
                 if (g == null) continue;

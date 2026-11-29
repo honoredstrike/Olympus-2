@@ -45,3 +45,65 @@ gods:
     trap-root-seconds: 3
     trap-lifetime-seconds: 20
     hunt-duration-seconds: 10
+  hades:
+    active-1-cooldown: 16
+    active-2-cooldown: 12
+    kill-heal: 4
+    guard-count: 2
+    guard-lifetime-seconds: 20
+    drag-range: 25
+    drag-damage: 3
+    drag-strength: 1.7
+    underworld-duration-seconds: 8
+    underworld-radius: 8
+    underworld-guards: 3
+  poseidon:
+    active-1-cooldown: 9
+    active-2-cooldown: 16
+    wave-range: 8
+    wave-damage: 3
+    whirlpool-range: 14
+    whirlpool-radius: 5
+    whirlpool-damage: 2
+    whirlpool-duration-seconds: 3
+    tsunami-damage: 6
+    tsunami-length: 22
+  apollo:
+    active-1-cooldown: 8
+    active-2-cooldown: 18
+    aura-radius: 8
+    sunbeam-range: 30
+    sunbeam-damage: 6
+    sunbeam-blind-seconds: 3
+    heal-radius: 8
+    heal-amount: 6
+    flare-radius: 10
+    flare-damage: 10
+    flare-heal: 10
+  hermes:
+    active-1-cooldown: 7
+    active-2-cooldown: 16
+    speed-amplifier: 1
+    blink-range: 10
+    decoy-lifetime-seconds: 5
+    decoy-invisible-seconds: 3
+    slip-duration-seconds: 8
+  athena:
+    active-1-cooldown: 10
+    active-2-cooldown: 14
+    projectile-reduction: 0.4
+    bash-damage: 4
+    bash-speed: 1.5
+    bash-stun-seconds: 1.5
+    reflect-window-seconds: 4
+    aegis-radius: 6
+    aegis-duration-seconds: 5
+  dionysus:
+    active-1-cooldown: 10
+    active-2-cooldown: 15
+    splash-range: 20
+    splash-radius: 4
+    splash-duration-seconds: 6
+    swap-range: 25
+    frenzy-radius: 12
+    frenzy-duration-seconds: 6

@@ -3,6 +3,10 @@ package dev.olympus;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
+import org.bukkit.NamespacedKey;
+import org.bukkit.event.entity.EntityTargetLivingEntityEvent;
+import org.bukkit.persistence.PersistentDataType;
+import java.util.UUID;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
@@ -47,6 +51,7 @@ public class AbilityListener implements Listener {
         Player p = e.getPlayer();
         if (!BlessingItem.isBlessing(p.getInventory().getItemInMainHand())) return;
         e.setCancelled(true);
+        plugin.players().adoptFromItem(p, p.getInventory().getItemInMainHand());
         God g = god(p);
         if (g == null) return;
         useActive(p, g, p.isSneaking() ? 2 : 1);
@@ -59,6 +64,7 @@ public class AbilityListener implements Listener {
         // The item being moved to the off hand is the one currently in the main hand.
         if (!BlessingItem.isBlessing(e.getOffHandItem())) return;
         e.setCancelled(true);
+        plugin.players().adoptFromItem(p, e.getOffHandItem());
         God g = god(p);
         if (g == null) return;
         PlayerData d = plugin.players().get(p);
@@ -115,8 +121,22 @@ public class AbilityListener implements Listener {
         }
     }
 
+    /** Hades' guards never target their owner or allies. */
+    @EventHandler
+    public void onGuardTarget(EntityTargetLivingEntityEvent e) {
+        String owner = e.getEntity().getPersistentDataContainer().get(new NamespacedKey(plugin, "owner"), PersistentDataType.STRING);
+        if (owner == null || !(e.getTarget() instanceof Player t)) return;
+        Player o = Bukkit.getPlayer(UUID.fromString(owner));
+        if (o == null || CombatUtil.isAlly(o, t)) e.setCancelled(true);
+    }
+
     @EventHandler
     public void onKill(EntityDeathEvent e) {
+        if (e.getEntity().getPersistentDataContainer().has(new NamespacedKey(plugin, "owner"), PersistentDataType.STRING)) {
+            e.getDrops().clear();
+            e.setDroppedExp(0);
+            return;
+        }
         Player k = e.getEntity().getKiller();
         if (k == null) return;
         God g = god(k);

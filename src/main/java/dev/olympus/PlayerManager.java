@@ -45,6 +45,19 @@ public class PlayerManager {
         }
     }
 
+    /** If the player holds a Blessing for a different god, switch their god to match it (item given by someone else). */
+    public void adoptFromItem(Player p, ItemStack it) {
+        String id = BlessingItem.godId(it);
+        if (id == null) return;
+        God g = plugin.registry().get(id);
+        if (g == null) return;
+        PlayerData d = get(p);
+        if (d.god() == g) return;
+        d.reset();
+        d.god(g);
+        p.getPersistentDataContainer().set(godKey, PersistentDataType.STRING, g.id());
+    }
+
     /** Make sure an equipped player is carrying their blessing. */
     public void ensureItem(Player p) {
         God g = get(p).god();

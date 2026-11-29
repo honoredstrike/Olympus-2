@@ -76,6 +76,20 @@ public final class CombatUtil {
         }
     }
 
+    /** A line of dust particles between two points. */
+    public static void beam(Location from, Location to, Color color) {
+        Particle.DustOptions o = new Particle.DustOptions(color, 1.2f);
+        Vector step = to.toVector().subtract(from.toVector());
+        double len = step.length();
+        if (len < 0.1) return;
+        step.normalize().multiply(0.4);
+        Location cur = from.clone();
+        for (double d = 0; d < len; d += 0.4) {
+            from.getWorld().spawnParticle(Particle.DUST, cur, 1, 0, 0, 0, 0, o);
+            cur.add(step);
+        }
+    }
+
     /** A ring that expands outward over half a second. */
     public static void expandingRing(Location c, double maxR, Color color) {
         Particle.DustOptions o = new Particle.DustOptions(color, 1.3f);

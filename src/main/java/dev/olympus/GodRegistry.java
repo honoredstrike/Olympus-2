@@ -1,7 +1,13 @@
 package dev.olympus;
 
 import dev.olympus.god.Ares;
+import dev.olympus.god.Apollo;
 import dev.olympus.god.Artemis;
+import dev.olympus.god.Athena;
+import dev.olympus.god.Dionysus;
+import dev.olympus.god.Hades;
+import dev.olympus.god.Hermes;
+import dev.olympus.god.Poseidon;
 import dev.olympus.god.Zeus;
 
 import java.util.Collection;
@@ -15,6 +21,12 @@ public class GodRegistry {
         register(new Zeus());
         register(new Ares());
         register(new Artemis());
+        register(new Hades());
+        register(new Poseidon());
+        register(new Apollo());
+        register(new Hermes());
+        register(new Athena());
+        register(new Dionysus());
         // Add new gods here.
     }
 
