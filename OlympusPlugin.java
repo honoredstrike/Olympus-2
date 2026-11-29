@@ -10,12 +10,14 @@ public class OlympusPlugin extends JavaPlugin {
     private PlayerManager players;
     private GodMenu menu;
     private Lives lives;
+    private Consumables consumables;
 
     public static OlympusPlugin get() { return instance; }
     public GodRegistry registry() { return registry; }
     public PlayerManager players() { return players; }
     public GodMenu menu() { return menu; }
     public Lives lives() { return lives; }
+    public Consumables consumables() { return consumables; }
 
     @Override
     public void onEnable() {
@@ -25,10 +27,12 @@ public class OlympusPlugin extends JavaPlugin {
         players = new PlayerManager(this);
         menu = new GodMenu(this);
         lives = new Lives(this);
+        consumables = new Consumables(this);
 
         getServer().getPluginManager().registerEvents(new AbilityListener(this), this);
         getServer().getPluginManager().registerEvents(menu, this);
         getServer().getPluginManager().registerEvents(lives, this);
+        getServer().getPluginManager().registerEvents(consumables, this);
 
         GodsCommand cmd = new GodsCommand(this);
         getCommand("gods").setExecutor(cmd);

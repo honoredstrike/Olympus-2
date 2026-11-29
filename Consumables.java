@@ -14,10 +14,13 @@ import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.event.block.Action;
+import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.block.Block;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
@@ -29,45 +32,65 @@ import org.bukkit.util.Transformation;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
+import java.io.File;
+import java.io.IOException;
 import java.time.Duration;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-/** Two single-use items: Fate Coin (right-click: re-rolls your god) and Caduceus (place it down: restores 1 life). */
+/** Three single-use items: Vase (place it, then break it for a new god), Fate Coin (right-click: re-rolls your god) and Caduceus (place it down: restores 1 life). */
 public class Consumables implements Listener {
     public static final String REROLL = "reroll";
     public static final String RESTORE = "restore";
+    public static final String VASE = "vase";
 
     private final OlympusPlugin plugin;
     private final NamespacedKey key;
     private final Random rng = new Random();
+    private final Set<String> vases = new HashSet<>();
+    private final File vaseFile;
 
     public Consumables(OlympusPlugin plugin) {
         this.plugin = plugin;
         this.key = new NamespacedKey(plugin, "consumable");
+        this.vaseFile = new File(plugin.getDataFolder(), "vases.yml");
+        if (vaseFile.exists()) vases.addAll(YamlConfiguration.loadConfiguration(vaseFile).getStringList("vases"));
     }
 
-    public static boolean validType(String t) { return REROLL.equals(t) || RESTORE.equals(t); }
+    public static boolean validType(String t) { return REROLL.equals(t) || RESTORE.equals(t) || VASE.equals(t); }
+
+    private static String id(Block b) {
+        return b.getWorld().getName() + ";" + b.getX() + ";" + b.getY() + ";" + b.getZ();
+    }
+
+    private void saveVases() {
+        YamlConfiguration y = new YamlConfiguration();
+        y.set("vases", new java.util.ArrayList<>(vases));
+        try { plugin.getDataFolder().mkdirs(); y.save(vaseFile); } catch (IOException ignored) { }
+    }
 
     public ItemStack create(String type, int amount) {
         boolean reroll = REROLL.equals(type);
-        ItemStack it = new ItemStack(reroll ? Material.NAUTILUS_SHELL : Material.LIGHTNING_ROD, Math.max(1, amount));
+        boolean vase = VASE.equals(type);
+        ItemStack it = new ItemStack(vase ? Material.DECORATED_POT : reroll ? Material.NAUTILUS_SHELL : Material.LIGHTNING_ROD, Math.max(1, amount));
         ItemMeta m = it.getItemMeta();
-        TextColor color = reroll ? TextColor.color(0xE8C547) : TextColor.color(0xFFB347);
-        m.displayName(Component.text(reroll ? "Fate Coin" : "Caduceus", color, TextDecoration.BOLD)
+        TextColor color = vase ? TextColor.color(0xD9783A) : reroll ? TextColor.color(0xE8C547) : TextColor.color(0xFFB347);
+        m.displayName(Component.text(vase ? "Vase of the Fates" : reroll ? "Fate Coin" : "Caduceus", color, TextDecoration.BOLD)
             .decoration(TextDecoration.ITALIC, false));
         List<Component> lore = new ArrayList<>();
-        lore.add(Component.text(reroll ? "A coin spun by the Fates." : "The winged staff of the healer.", NamedTextColor.GRAY)
+        lore.add(Component.text(vase ? "A sealed vase. What waits inside?" : reroll ? "A coin spun by the Fates." : "The winged staff of the healer.", NamedTextColor.GRAY)
             .decoration(TextDecoration.ITALIC, false));
         lore.add(Component.text("Rare", NamedTextColor.AQUA).decoration(TextDecoration.ITALIC, false));
         lore.add(Component.empty());
-        lore.add(Component.text(reroll ? "RIGHT-CLICK" : "PLACE DOWN", NamedTextColor.GOLD, TextDecoration.BOLD).decoration(TextDecoration.ITALIC, false));
-        lore.add(Component.text(reroll ? "Re-rolls your Blessing into a random different god." : "Restores 1 life and mends your Blessing one step.",
+        lore.add(Component.text(vase ? "PLACE, THEN BREAK" : reroll ? "RIGHT-CLICK" : "PLACE DOWN", NamedTextColor.GOLD, TextDecoration.BOLD).decoration(TextDecoration.ITALIC, false));
+        lore.add(Component.text(vase ? "Place it down and smash it to replace your Blessing with a random different god." : reroll ? "Re-rolls your Blessing into a random different god." : "Restores 1 life and mends your Blessing one step.",
             NamedTextColor.WHITE).decoration(TextDecoration.ITALIC, false));
-        lore.add(Component.text("Consumed on use.", NamedTextColor.DARK_GRAY).decoration(TextDecoration.ITALIC, false));
+        lore.add(Component.text(vase ? "Shatters when broken." : "Consumed on use.", NamedTextColor.DARK_GRAY).decoration(TextDecoration.ITALIC, false));
         m.lore(lore);
-        m.setItemModel(new NamespacedKey("olympus", reroll ? "fate_coin" : "caduceus"));
+        m.setItemModel(new NamespacedKey("olympus", vase ? "vase" : reroll ? "fate_coin" : "caduceus"));
         m.getPersistentDataContainer().set(key, PersistentDataType.STRING, type);
         it.setItemMeta(m);
         return it;
@@ -86,9 +109,30 @@ public class Consumables implements Listener {
         ItemStack hand = p.getInventory().getItemInMainHand();
         String type = typeOf(hand);
         if (type == null) return;
-        if (RESTORE.equals(type)) return;   // the Caduceus works when placed (see onPlace)
+        if (RESTORE.equals(type) || VASE.equals(type)) return;   // these work when placed (see onPlace)
         e.setCancelled(true);
         if (REROLL.equals(type) && reroll(p)) hand.setAmount(hand.getAmount() - 1);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onVasePlace(BlockPlaceEvent e) {
+        if (!VASE.equals(typeOf(e.getItemInHand()))) return;
+        vases.add(id(e.getBlockPlaced()));
+        saveVases();
+        e.getPlayer().sendActionBar(Component.text("Break the vase to learn your fate.", NamedTextColor.GOLD));
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onVaseBreak(BlockBreakEvent e) {
+        Block b = e.getBlock();
+        if (!vases.remove(id(b))) return;
+        saveVases();
+        e.setDropItems(false);
+        e.setExpToDrop(0);
+        Location c = b.getLocation().add(0.5, 0.5, 0.5);
+        b.getWorld().spawnParticle(Particle.BLOCK, c, 40, 0.3, 0.3, 0.3, 0.1, Material.TERRACOTTA.createBlockData());
+        b.getWorld().playSound(c, Sound.BLOCK_DECORATED_POT_SHATTER, 1f, 0.9f);
+        if (!reroll(e.getPlayer())) e.getPlayer().sendActionBar(Component.text("The vase is empty.", NamedTextColor.GRAY));
     }
 
     @EventHandler
